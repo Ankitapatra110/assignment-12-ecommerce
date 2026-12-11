@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -11,36 +11,78 @@ import {
 import ProductCard from "../components/ProductCard";
 import ProductFilters from "../components/ProductFilters";
 
+const getDefaultFilters = () => ({
+  search: "",
+  category: "All",
+  sort: "default"
+});
+
 function Home() {
   const dispatch = useDispatch();
 
   const status = useSelector((state) => state.products.status);
   const error = useSelector((state) => state.products.error);
   const allProducts = useSelector(selectAllProducts);
+  const filtersChangedByUser = useRef(false);
 
   const [filters, setFilters] = useState(() => {
-  try {
-    return JSON.parse(localStorage.getItem("productFilters")) || {
-      search: "",
-      category: "All",
-      sort: "default"
-    };
-  } catch {
-    return {
-      search: "",
-      category: "All",
-      sort: "default"
-    };
-  }
-});
+    try {
+      const savedFilters = JSON.parse(
+        localStorage.getItem("productFilters")
+      );
+
+      if (
+        !savedFilters ||
+        typeof savedFilters !== "object" ||
+        Array.isArray(savedFilters)
+      ) {
+        return getDefaultFilters();
+      }
+
+      const defaultFilters = getDefaultFilters();
+      return {
+        search: typeof savedFilters.search === "string"
+          ? savedFilters.search
+          : defaultFilters.search,
+        category: typeof savedFilters.category === "string"
+          ? savedFilters.category
+          : defaultFilters.category,
+        sort: typeof savedFilters.sort === "string"
+          ? savedFilters.sort
+          : defaultFilters.sort
+      };
+    } catch {
+      return getDefaultFilters();
+    }
+  });
 
   const products = useSelector((state) =>
     selectFilteredProducts(state, filters)
   );
 
+  const handleFiltersChange = (nextFilters) => {
+    filtersChangedByUser.current = true;
+    setFilters(nextFilters);
+  };
+
   const categories = [
     ...new Set(allProducts.map((product) => product.category))
   ];
+
+  useEffect(() => {
+    if (
+      status === "succeeded" &&
+      allProducts.length > 0 &&
+      products.length === 0 &&
+      !filtersChangedByUser.current
+    ) {
+      setFilters((currentFilters) => ({
+        ...currentFilters,
+        search: "",
+        category: "All"
+      }));
+    }
+  }, [status, allProducts.length, products.length]);
 
   useEffect(() => {
     localStorage.setItem(
@@ -82,7 +124,7 @@ function Home() {
 
         <ProductFilters
           filters={filters}
-          setFilters={setFilters}
+          setFilters={handleFiltersChange}
           categories={categories}
         />
 
