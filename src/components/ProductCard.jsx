@@ -21,7 +21,10 @@ function ProductCard({ product }) {
 
           <h3>{product.title}</h3>
 
-          <p>⭐ {product.rating?.rate || "N/A"}</p>
+          <p>
+            ⭐ {product.rating?.rate || "N/A"}
+            {product.rating?.count ? ` (${product.rating.count})` : ""}
+          </p>
 
           <h2>₹{(product.price * 85).toFixed(2)}</h2>
         </div>

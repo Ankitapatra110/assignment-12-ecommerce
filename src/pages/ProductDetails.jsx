@@ -47,11 +47,17 @@ function ProductDetails() {
 
           <h1>{product.title}</h1>
 
-          <p>⭐ {product.rating?.rate || "N/A"}</p>
+          <p>
+            ⭐ {product.rating?.rate || "N/A"}
+            {product.rating?.count
+              ? ` · ${product.rating.count} reviews`
+              : ""}
+          </p>
 
           <h2>₹{(product.price * 85).toFixed(2)}</h2>
 
           <p>{product.description}</p>
+          <p>Product ID: {product.id}</p>
 
           <button
             onClick={() => dispatch(addToCart(product))}

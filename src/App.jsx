@@ -1,8 +1,11 @@
 
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { fetchProducts } from "./features/products/productSlice";
 
 import Home from "./pages/Home";
 import ProductDetails from "./pages/ProductDetails";
@@ -14,6 +17,12 @@ import OrderSuccess from "./pages/OrderSuccess";
 import OrderHistory from "./pages/OrderHistory";
 
 function App() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(fetchProducts());
+  }, [dispatch]);
+
   return (
     <BrowserRouter>
       <Header />

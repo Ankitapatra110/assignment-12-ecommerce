@@ -26,6 +26,10 @@ export const fetchProducts = createAsyncThunk(
         error.response?.data || "Failed to fetch products"
       );
     }
+  },
+  {
+    condition: (_, { getState }) =>
+      getState().products.status !== "loading"
   }
 );
 
